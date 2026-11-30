@@ -14,6 +14,11 @@ def reset_shutdown_state():
     job_tracker.active_jobs.clear()
     job_tracker.shutdown_failed_jobs.clear()
     yield
+    try:
+        from backend.db import close_db_pool
+        close_db_pool()
+    except Exception:
+        pass
     job_tracker.shutting_down = False
     job_tracker.active_jobs.clear()
     job_tracker.shutdown_failed_jobs.clear()

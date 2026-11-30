@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 SAFE_LOG_FIELDS = {
     "job", "correlation_id", "provider", "model", "stage", "status",
     "configured", "words", "duration", "audio", "delivery",
-    "attempt", "code", "error", "failure",
+    "attempt", "code", "error", "failure", "database",
 }
 SAFE_LOG_VALUES = {
     "provider": {"gemini", "groq"},
@@ -24,15 +24,20 @@ SAFE_LOG_VALUES = {
     "status": {"queued", "processing", "completed", "failed"},
     "configured": {"true", "false"},
     "delivery": {"cloud", "local"},
+    "database": {"connected", "disconnected", "healthy", "unhealthy"},
     "error": {"provider_failed", "timeout", "missing_file",
               "permission_denied", "subprocess_failed",
-              "invalid_data", "processing_error"},
+              "invalid_data", "processing_error", "database_error"},
     "failure": {"provider_failed", "timeout", "missing_file",
                 "permission_denied", "subprocess_failed",
-                "invalid_data", "processing_error"},
+                "invalid_data", "processing_error", "database_error"},
 }
 SAFE_MESSAGES = {
     "Log event omitted: invalid message",
+    "Database pool initialized",
+    "Database pool closed",
+    "Database health check failed",
+    "Database connection failed",
     "Generation event",
     "Preferences loaded",
     "Script prepared",
@@ -159,6 +164,8 @@ def short_error(error: Exception | str, limit: int = 180) -> str:
         return "permission_denied"
     if isinstance(error, ValueError):
         return "invalid_data"
+    if "database" in type(error).__name__.lower() or "psycopg" in type(error).__name__.lower() or "operationalerror" in type(error).__name__.lower():
+        return "database_error"
     if isinstance(error, OSError):
         return "processing_error"
     if isinstance(error, Exception):

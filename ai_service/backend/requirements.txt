@@ -13,3 +13,5 @@ python-dotenv==1.2.4
 requests==2.34.2
 uvicorn==0.54.0
 cachetools==5.5.2
+psycopg2-binary>=2.9.9,<3.0.0
+
